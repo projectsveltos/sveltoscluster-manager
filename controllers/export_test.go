@@ -51,3 +51,18 @@ var (
 	IsMatchForLua                       = isMatchForLua
 	ValidateCheck                       = validateCheck
 )
+
+var (
+	UpdateClusterConnectionStatusMetric = updateClusterConnectionStatusMetric
+	UpdateKubernetesVersionMetric       = updateKubernetesVersionMetric
+	UpdateConnectionFailuresMetric      = updateConnectionFailuresMetric
+	UpdateAgentLastHeartbeatMetric      = updateAgentLastHeartbeatMetric
+	DeleteClusterMetrics                = deleteClusterMetrics
+)
+
+var (
+	ClusterConnectivityGauge         = clusterConnectivityGauge
+	KubernetesVersionGauge           = kubernetesVersionGauge
+	ConnectionFailuresGauge          = connectionFailuresGauge
+	AgentLastHeartbeatTimestampGauge = agentLastHeartbeatTimestampGauge
+)
