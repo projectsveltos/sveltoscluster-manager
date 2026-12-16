@@ -144,6 +144,9 @@ func (r *SveltosClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	sveltosCluster := &libsveltosv1beta1.SveltosCluster{}
 	if err := r.Get(ctx, req.NamespacedName, sveltosCluster); err != nil {
 		if apierrors.IsNotFound(err) {
+			// Without a cleanup grace period there is no finalizer, so the delete
+			// event can reach us after the object has already disappeared.
+			deleteClusterMetrics(string(libsveltosv1beta1.ClusterTypeSveltos), req.Namespace, req.Name, logger)
 			return reconcile.Result{}, nil
 		}
 		logger.Error(err, "Failed to fetch sveltosCluster")
