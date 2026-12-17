@@ -146,6 +146,8 @@ func (r *SveltosClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 		if apierrors.IsNotFound(err) {
 			// Without a cleanup grace period there is no finalizer, so the delete
 			// event can reach us after the object has already disappeared.
+			// Do the same cleanup reconcileDelete does.
+			clusterproxy.EvictWorkloadIdentityCache(req.Namespace, req.Name)
 			deleteClusterMetrics(string(libsveltosv1beta1.ClusterTypeSveltos), req.Namespace, req.Name, logger)
 			return reconcile.Result{}, nil
 		}
