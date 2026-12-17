@@ -66,6 +66,14 @@ const (
 	// Spec.CleanupGracePeriod has elapsed and its finalizer can be removed.
 	deleteRequeueAfter = time.Minute
 
+	// defaultConnectionCheckInterval is how often the connection to a SveltosCluster is verified when
+	// Spec.ConnectionCheckInterval is not set.
+	defaultConnectionCheckInterval = time.Minute
+
+	// minConnectionCheckInterval is the shortest interval between two connection checks. A smaller
+	// Spec.ConnectionCheckInterval is rounded up to it.
+	minConnectionCheckInterval = 5 * time.Second
+
 	versionLabel = "projectsveltos.io/k8s-version"
 
 	// Delivery mechanism for a renewed pull-mode kubeconfig (see handlePullModeTokenRequestRenewal):
@@ -199,7 +207,23 @@ func (r *SveltosClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 	// Handle non-deleted clusterProfile
 	r.reconcileNormal(ctx, sveltosClusterScope)
 	// Periodically reconcile. We need to keep evaluating connectivity
-	return reconcile.Result{RequeueAfter: time.Minute}, nil
+	return reconcile.Result{RequeueAfter: getConnectionCheckInterval(sveltosCluster)}, nil
+}
+
+// getConnectionCheckInterval returns how long to wait before verifying again the connection to the
+// SveltosCluster: Spec.ConnectionCheckInterval, rounded up to minConnectionCheckInterval, or
+// defaultConnectionCheckInterval when not set.
+func getConnectionCheckInterval(sveltosCluster *libsveltosv1beta1.SveltosCluster) time.Duration {
+	if sveltosCluster.Spec.ConnectionCheckInterval == nil {
+		return defaultConnectionCheckInterval
+	}
+
+	interval := sveltosCluster.Spec.ConnectionCheckInterval.Duration
+	if interval < minConnectionCheckInterval {
+		return minConnectionCheckInterval
+	}
+
+	return interval
 }
 
 // reconcileDelete, once Spec.CleanupGracePeriod (if any) has elapsed since

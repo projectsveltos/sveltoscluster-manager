@@ -53,6 +53,27 @@ var _ = Describe("SveltosCluster: Reconciler", func() {
 		logger = textlogger.NewLogger(textlogger.NewConfig(textlogger.Verbosity(1)))
 	})
 
+	It("getConnectionCheckInterval returns the default interval when ConnectionCheckInterval is not set", func() {
+		sveltosCluster.Spec.ConnectionCheckInterval = nil
+		Expect(controllers.GetConnectionCheckInterval(sveltosCluster)).To(Equal(controllers.DefaultConnectionCheckInterval))
+	})
+
+	It("getConnectionCheckInterval returns ConnectionCheckInterval when set", func() {
+		sveltosCluster.Spec.ConnectionCheckInterval = &metav1.Duration{Duration: 20 * time.Second}
+		Expect(controllers.GetConnectionCheckInterval(sveltosCluster)).To(Equal(20 * time.Second))
+
+		sveltosCluster.Spec.ConnectionCheckInterval = &metav1.Duration{Duration: 10 * time.Minute}
+		Expect(controllers.GetConnectionCheckInterval(sveltosCluster)).To(Equal(10 * time.Minute))
+	})
+
+	It("getConnectionCheckInterval never returns less than the minimum interval", func() {
+		sveltosCluster.Spec.ConnectionCheckInterval = &metav1.Duration{Duration: time.Second}
+		Expect(controllers.GetConnectionCheckInterval(sveltosCluster)).To(Equal(controllers.MinConnectionCheckInterval))
+
+		sveltosCluster.Spec.ConnectionCheckInterval = &metav1.Duration{Duration: -time.Minute}
+		Expect(controllers.GetConnectionCheckInterval(sveltosCluster)).To(Equal(controllers.MinConnectionCheckInterval))
+	})
+
 	It("reconcile set status to ready", func() {
 		ns := &corev1.Namespace{
 			ObjectMeta: metav1.ObjectMeta{
