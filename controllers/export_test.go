@@ -16,6 +16,32 @@ limitations under the License.
 
 package controllers
 
+import "github.com/prometheus/client_golang/prometheus"
+
+func SeedClusterMetrics(kind, namespace, name string) {
+	clusterConnectivityGauge.WithLabelValues(kind, namespace, name).Set(StatusDisconnected)
+	connectionFailuresGauge.WithLabelValues(kind, namespace, name).Set(3)
+	kubernetesVersionGauge.WithLabelValues(kind, namespace, name, "v1.36.0").Set(1)
+	agentLastHeartbeatTimestampGauge.WithLabelValues(kind, namespace, name).SetToCurrentTime()
+}
+
+// TakeClusterMetrics reports which series were present and removes them for test isolation.
+func TakeClusterMetrics(kind, namespace, name string) []string {
+	labels := prometheus.Labels{labelClusterType: kind, labelClusterNamespace: namespace, labelClusterName: name}
+	var found []string
+	for metric, gauge := range map[string]*prometheus.GaugeVec{
+		"connectivity": clusterConnectivityGauge,
+		"failures":     connectionFailuresGauge,
+		"version":      kubernetesVersionGauge,
+		"heartbeat":    agentLastHeartbeatTimestampGauge,
+	} {
+		if gauge.DeletePartialMatch(labels) > 0 {
+			found = append(found, metric)
+		}
+	}
+	return found
+}
+
 var (
 	ShouldRenewTokenRequest                            = (*SveltosClusterReconciler).shouldRenewTokenRequest
 	GetTokenExpiration                                 = (*SveltosClusterReconciler).getTokenExpiration

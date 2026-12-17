@@ -179,6 +179,12 @@ var _ = Describe("SveltosCluster: Reconciler", func() {
 				currentSveltosCluster.Status.ConnectionFailures == 3 &&
 				currentSveltosCluster.Status.ConnectionStatus == libsveltosv1beta1.ConnectionDown
 		}, timeout, pollingInterval).Should(BeTrue())
+
+		kind := string(libsveltosv1beta1.ClusterTypeSveltos)
+		controllers.SeedClusterMetrics(kind, sveltosCluster.Namespace, sveltosCluster.Name)
+		_, err = reconciler.Reconcile(context.TODO(), ctrl.Request{NamespacedName: sveltosClusterName})
+		Expect(err).NotTo(HaveOccurred())
+		Expect(controllers.TakeClusterMetrics(kind, sveltosCluster.Namespace, sveltosCluster.Name)).To(ContainElement("connectivity"))
 	})
 
 	It("shouldRenewTokenRequest returns true when enough time has passed since last TokenRequest renewal", func() {
@@ -835,6 +841,26 @@ var _ = Describe("SveltosCluster: Reconciler", func() {
 				return len(remainingGroups.Items) == 0 && len(remainingBundles.Items) == 0
 			}, timeout, pollingInterval).Should(BeTrue())
 		})
+
+	It("reconcile removes only the missing SveltosCluster's metrics when there is no finalizer", func() {
+		kind := string(libsveltosv1beta1.ClusterTypeSveltos)
+		name := sveltosCluster.Name
+		namespace := sveltosCluster.Namespace
+		controllers.SeedClusterMetrics(kind, namespace, name)
+		controllers.SeedClusterMetrics(kind, defaultNamespace, name)
+
+		// Without a finalizer the cluster is already gone when the delete event is processed.
+		reconciler := getClusterProfileReconciler(fake.NewClientBuilder().WithScheme(scheme).Build())
+		req := ctrl.Request{NamespacedName: client.ObjectKeyFromObject(sveltosCluster)}
+		for range 2 {
+			_, err := reconciler.Reconcile(context.TODO(), req)
+			Expect(err).NotTo(HaveOccurred())
+		}
+
+		Expect(controllers.TakeClusterMetrics(kind, namespace, name)).To(BeEmpty())
+		Expect(controllers.TakeClusterMetrics(kind, defaultNamespace, name)).To(
+			ConsistOf("connectivity", "failures", "version", "heartbeat"))
+	})
 
 	It("reconcile adds the finalizer to a new SveltosCluster with CleanupGracePeriod set", func() {
 		ns := &corev1.Namespace{
