@@ -64,12 +64,15 @@ const (
 	PullModeManagementClusterURLConfigMapKey = pullModeManagementClusterURLConfigMapKey
 	PullModeManagementClusterCAConfigMapKey  = pullModeManagementClusterCAConfigMapKey
 	DeleteRequeueAfter                       = deleteRequeueAfter
+	DefaultConnectionCheckInterval           = defaultConnectionCheckInterval
+	MinConnectionCheckInterval               = minConnectionCheckInterval
 
 	PullModeManagementClusterTLSServerNameConfigMapKey = pullModeManagementClusterTLSServerNameConfigMapKey
 )
 
 var (
 	HandleAutomaticPauseUnPause = handleAutomaticPauseUnPause
+	GetConnectionCheckInterval  = getConnectionCheckInterval
 )
 
 var (
