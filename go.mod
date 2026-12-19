@@ -6,10 +6,10 @@ require (
 	github.com/Masterminds/semver v1.5.0
 	github.com/TwiN/go-color v1.4.1
 	github.com/go-logr/logr v1.4.4
-	github.com/onsi/ginkgo/v2 v2.38.0
-	github.com/onsi/gomega v1.46.0
+	github.com/onsi/ginkgo/v2 v2.39.0
+	github.com/onsi/gomega v1.47.0
 	github.com/pkg/errors v0.9.1
-	github.com/projectsveltos/libsveltos v1.18.1-0.20261217214120-13e38a1ff8fa
+	github.com/projectsveltos/libsveltos v1.19.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/spf13/pflag v1.1.0
